@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>王一铭 — 镭射名片</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:#08080a;color:#e9ecec;
+    font-family:"Inter",system-ui,sans-serif;
+    min-height:100svh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:28px;
+    overflow:hidden;
+  }
+
+  /* ---------- 3D scene ---------- */
+  .scene{perspective:1100px}
+  .card{
+    position:relative;
+    width:min(600px,88vw);
+    aspect-ratio:1.586;
+    border-radius:18px;
+    background:
+      radial-gradient(120% 120% at 20% 0%, #17171c 0%, #0b0b0e 55%, #060607 100%);
+    border:1px solid rgba(255,255,255,.09);
+    box-shadow:0 30px 80px rgba(0,0,0,.65), 0 4px 18px rgba(0,0,0,.5);
+    overflow:hidden;
+    transform-style:preserve-3d;
+    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition:transform .18s ease-out;
+    cursor:pointer;
+  }
+
+  /* ---------- holographic foil layer ---------- */
+  .holo{
+    position:absolute;inset:0;z-index:1;
+    background-image:
+      linear-gradient(115deg,
+        transparent 0%, transparent 18%,
+        rgba(0,231,255,.55) 30%, rgba(255,0,231,.55) 46%,
+        rgba(255,214,0,.55) 62%, rgba(0,255,140,.55) 78%,
+        transparent 92%, transparent 100%),
+      conic-gradient(from 210deg at var(--mx,50%) var(--my,50%),
+        #ff2d78, #ffb800, #37ff8b, #00c2ff, #8b5cff, #ff2d78);
+    background-size:220% 220%, 160% 160%;
+    background-position:calc(var(--hx,0%) + 0%) calc(var(--hy,0%) + 0%), var(--mx,50%) var(--my,50%);
+    mix-blend-mode:color-dodge;
+    opacity:.55;
+    transition:opacity .3s;
+  }
+  .card:hover .holo{opacity:.85}
+
+  /* fine diffraction grating lines */
+  .grating{
+    position:absolute;inset:0;z-index:2;
+    background-image:repeating-linear-gradient(115deg,
+      rgba(255,255,255,.14) 0 1px, transparent 1px 4px);
+    background-size:200% 200%;
+    background-position:calc(var(--hx,0%)) calc(var(--hy,0%));
+    mix-blend-mode:overlay;
+    opacity:.5;
+  }
+
+  /* moving glare */
+  .glare{
+    position:absolute;inset:0;z-index:3;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),
+      rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 32%, transparent 60%);
+    mix-blend-mode:soft-light;
+    opacity:.9;
+  }
+
+  /* thin rainbow edge */
+  .card::after{
+    content:"";position:absolute;inset:0;z-index:4;border-radius:18px;pointer-events:none;
+    padding:1px;
+    background:linear-gradient(120deg,#ff2d78,#ffb800,#37ff8b,#00c2ff,#8b5cff,#ff2d78);
+    background-size:300% 300%;
+    background-position:calc(var(--hx,0%) + 50%) calc(var(--hy,0%) + 50%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:.55;
+  }
+
+  /* ---------- card content ---------- */
+  .content{
+    position:absolute;inset:0;z-index:5;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:clamp(18px,4.5vw,30px);
+    transform:translateZ(34px);
+  }
+  .top{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    font-size:clamp(10px,1.5vw,12px);letter-spacing:.32em;
+    color:rgba(233,236,236,.62);font-weight:500;
+  }
+  .mark{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(15px,2.4vw,20px);letter-spacing:.02em;color:#e9ecec}
+  .name{
+    font-family:"Archivo",sans-serif;font-weight:900;
+    font-size:clamp(44px,9.5vw,84px);line-height:1;letter-spacing:.01em;
+    background:linear-gradient(90deg,#ff2d78,#ffb800,#37ff8b,#00c2ff,#8b5cff,#ff2d78);
+    background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    animation:foil 7s linear infinite;
+  }
+  @keyframes foil{to{background-position:300% 0}}
+  .title{
+    margin-top:10px;
+    font-size:clamp(12px,1.9vw,15px);letter-spacing:.14em;
+    color:rgba(233,236,236,.85);font-weight:500;
+  }
+  .school{
+    margin-top:5px;
+    font-size:clamp(11px,1.6vw,13px);letter-spacing:.08em;
+    color:rgba(233,236,236,.5);
+  }
+  .bottom{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
+    font-size:clamp(11px,1.7vw,13.5px);letter-spacing:.04em;
+    color:rgba(233,236,236,.8);
+  }
+  .bottom a{color:inherit;text-decoration:none}
+  .bottom a:hover{color:#fff}
+
+  .hint{
+    font-size:13px;letter-spacing:.18em;color:rgba(233,236,236,.38);
+  }
+  @media (max-width:480px){
+    .hint{font-size:12px}
+  }
+</style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="card" id="card">
+      <div class="holo"></div>
+      <div class="grating"></div>
+      <div class="glare"></div>
+      <div class="content">
+        <div class="top">
+          <span>社交名片 · SOCIAL CARD</span>
+          <span class="mark">W</span>
+        </div>
+        <div>
+          <div class="name">王一铭</div>
+          <div class="title">交互设计 · UX DESIGN</div>
+          <div class="school">悉尼大学交互设计硕士在读</div>
+        </div>
+        <div class="bottom">
+          <a href="mailto:wanghenshui02@gmail.com">wanghenshui02@gmail.com</a>
+          <a href="https://github.com/ywan0820" target="_blank" rel="noopener">github.com/ywan0820</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hint">移动鼠标 · 卡片跟着转，颜色跟着变</div>
+
+<script>
+(function(){
+  var card = document.getElementById('card');
+  var scene = document.getElementById('scene');
+  var tx = 0.5, ty = 0.5;   // target pointer position (0..1)
+  var cx = 0.5, cy = 0.5;   // smoothed position
+  var idle = true, lastMove = 0, t0 = performance.now();
+
+  function apply(x, y){
+    var px = x - 0.5, py = y - 0.5;
+    card.style.setProperty('--rx', (-py * 14).toFixed(2) + 'deg');
+    card.style.setProperty('--ry', (px * 16).toFixed(2) + 'deg');
+    card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+    card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    card.style.setProperty('--hx', (px * 120).toFixed(1) + '%');
+    card.style.setProperty('--hy', (py * 120).toFixed(1) + '%');
+  }
+
+  function tick(now){
+    if (idle && now - lastMove > 1800){
+      // slow idle shimmer so the foil lives on its own (also covers touch)
+      var s = (now - t0) / 1000;
+      tx = 0.5 + 0.38 * Math.sin(s * 0.55);
+      ty = 0.5 + 0.30 * Math.sin(s * 0.83 + 1.3);
+    }
+    cx += (tx - cx) * 0.08;
+    cy += (ty - cy) * 0.08;
+    apply(cx, cy);
+    requestAnimationFrame(tick);
+  }
+
+  scene.addEventListener('pointermove', function(e){
+    var r = card.getBoundingClientRect();
+    tx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    ty = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    idle = false;
+    lastMove = performance.now();
+  });
+  scene.addEventListener('pointerleave', function(){
+    idle = true;
+    lastMove = performance.now();
+  });
+  scene.addEventListener('pointerdown', function(){
+    idle = false;
+    lastMove = performance.now();
+  });
+
+  lastMove = performance.now();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
