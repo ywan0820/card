@@ -461,10 +461,17 @@
     });
   });
 
-  // mouse wheel switches cards: down = next, up = previous
+  // mouse wheel switches cards: down = next, up = previous.
+  // accumulate delta so one gesture = one switch; ignore everything during the lockout
+  var wheelAcc = 0, wheelLockUntil = 0;
   window.addEventListener('wheel', function(e){
-    if (Math.abs(e.deltaY) < 20) return;
-    var next = (activeCard + (e.deltaY > 0 ? 1 : deckCards.length - 1)) % deckCards.length;
+    var now = Date.now();
+    if (now < wheelLockUntil || now < switchLock) { wheelAcc = 0; return; }
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) < 100) return;
+    var next = (activeCard + (wheelAcc > 0 ? 1 : deckCards.length - 1)) % deckCards.length;
+    wheelAcc = 0;
+    wheelLockUntil = now + 1000;
     setActive(next);
   }, {passive:true});
 
