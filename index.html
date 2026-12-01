@@ -16,7 +16,7 @@
   }
 
   /* ---------- 3D scene ---------- */
-  .stage{display:flex;align-items:center;gap:24px}
+  .stage{position:relative}
   .scene{perspective:1100px}
   .card{
     position:relative;
@@ -49,7 +49,10 @@
 
   /* ---------- flip button, right of the card ---------- */
   .flip-btn{
-    flex:0 0 auto;
+    position:absolute;
+    left:calc(100% + 10px);
+    top:50%;
+    transform:translateY(-50%);
     width:52px;height:52px;border-radius:50%;
     border:1px solid rgba(120,100,70,.22);
     background:#faf6ee;color:#8a6d4b;
@@ -58,14 +61,17 @@
     display:flex;align-items:center;justify-content:center;
     transition:transform .2s, box-shadow .2s;
   }
-  .flip-btn:hover{transform:scale(1.07);box-shadow:0 12px 26px rgba(120,100,70,.2)}
-  .flip-btn:active{transform:scale(.96)}
+  .flip-btn:hover{transform:translateY(-50%) scale(1.07);box-shadow:0 12px 26px rgba(120,100,70,.2)}
+  .flip-btn:active{transform:translateY(-50%) scale(.96)}
   @media (max-width:700px){
-    .stage{flex-direction:column;gap:16px}
+    .stage{display:flex;flex-direction:column;align-items:center;gap:16px}
+    .flip-btn{position:static;transform:none}
+    .flip-btn:hover{transform:scale(1.07)}
+    .flip-btn:active{transform:scale(.96)}
   }
 
   /* ---------- nav bar below the card ---------- */
-  .page{display:flex;flex-direction:column;align-items:center;gap:28px}
+  .page{display:flex;flex-direction:column;align-items:center;gap:48px}
   .nav{
     display:flex;align-items:center;
     background:#e6e1d5;
