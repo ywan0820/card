@@ -16,14 +16,14 @@
   }
 
   /* ---------- 3D scene ---------- */
-  .stage{position:relative;transform:translateY(-30px)}
+  .stage{position:relative;transform:translateY(-19px)}
   .scene{perspective:1100px}
   .deck{position:relative;width:min(600px,88vw);aspect-ratio:1.586}
-  .deck-card{position:absolute;left:0;top:0;width:100%;height:100%;transition:transform .65s cubic-bezier(.22,1,.36,1)}
+  .deck-card{position:absolute;left:0;top:0;width:100%;height:100%;transition:transform .65s cubic-bezier(.22,1,.36,1), opacity .5s ease}
   .deck-card:nth-child(1){transform:translateY(0) scale(1);z-index:10}
-  .deck-card:nth-child(2){transform:translateY(20px) scale(.97);z-index:9}
-  .deck-card:nth-child(3){transform:translateY(40px) scale(.94);z-index:8}
-  .deck-card:nth-child(4){transform:translateY(60px) scale(.91);z-index:7}
+  .deck-card:nth-child(2){transform:translateY(32px) scale(.93);z-index:9}
+  .deck-card:nth-child(3){transform:translateY(64px) scale(.86);z-index:8}
+  .deck-card:nth-child(4){transform:translateY(96px) scale(.79);z-index:7;opacity:0}
   .card{
     position:relative;
     width:100%;height:100%;
@@ -380,22 +380,53 @@
   var navDots = Array.prototype.slice.call(document.querySelectorAll('.nav .dot'));
   var activeCard = 0;
   var STACK = [
-    {y:0, s:1, z:10},
-    {y:20, s:.97, z:9},
-    {y:40, s:.94, z:8},
-    {y:60, s:.91, z:7}
+    {y:0, s:1, z:10, o:1},
+    {y:32, s:.93, z:9, o:1},
+    {y:64, s:.86, z:8, o:1},
+    {y:96, s:.79, z:7, o:0}
   ];
+  var switchLock = 0;
   function setActive(i){
+    var now = Date.now();
+    if (i === activeCard || now < switchLock) return;
+    switchLock = now + 750;
+    var prev = activeCard;
+    var outgoing = deckCards[prev];
+    var back = STACK[(prev - i + deckCards.length) % deckCards.length];
     activeCard = i;
+
+    // the card being switched away flies up and dissolves
+    outgoing.style.zIndex = 20;
+    outgoing.style.transition = 'transform .45s cubic-bezier(.5,0,.8,.4), opacity .45s ease';
+    outgoing.style.transform = 'translateY(-140px) scale(1.02)';
+    outgoing.style.opacity = '0';
+
+    // every other card glides to its new depth in the stack
     deckCards.forEach(function(dc, idx){
+      if (idx === prev) return;
       var depth = (idx - i + deckCards.length) % deckCards.length;
       var st = STACK[depth];
+      dc.style.transition = '';
       dc.style.transform = 'translateY(' + st.y + 'px) scale(' + st.s + ')';
       dc.style.zIndex = st.z;
+      dc.style.opacity = String(st.o);
     });
+
     navDots.forEach(function(d, idx){ d.classList.toggle('active', idx === i); });
     document.body.classList.toggle('is-home', i === 0);
     if (i !== 0) card.classList.remove('flipped');
+
+    // once the exit finishes, slip the card to the back of the deck (still invisible) and fade it in
+    setTimeout(function(){
+      outgoing.style.transition = 'none';
+      outgoing.style.transform = 'translateY(' + back.y + 'px) scale(' + back.s + ')';
+      outgoing.style.zIndex = back.z;
+      outgoing.style.opacity = '0';
+      void outgoing.offsetWidth;
+      outgoing.style.transition = 'opacity .5s ease';
+      outgoing.style.opacity = String(back.o);
+      setTimeout(function(){ outgoing.style.transition = ''; }, 500);
+    }, 450);
   }
   navDots.forEach(function(d){
     d.addEventListener('click', function(){
@@ -409,6 +440,13 @@
       else if (i === 0) flip();
     });
   });
+
+  // mouse wheel switches cards: down = next, up = previous
+  window.addEventListener('wheel', function(e){
+    if (Math.abs(e.deltaY) < 20) return;
+    var next = (activeCard + (e.deltaY > 0 ? 1 : deckCards.length - 1)) % deckCards.length;
+    setActive(next);
+  }, {passive:true});
 
   lastMove = performance.now();
   requestAnimationFrame(tick);
