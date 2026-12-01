@@ -43,7 +43,8 @@
       conic-gradient(from 210deg at var(--mx,50%) var(--my,50%),
         #f4c6d8, #fbe0b8, #cfe8d8, #c3d9ef, #ddd5f2, #f4c6d8);
     background-size:220% 220%, 160% 160%;
-    background-position:calc(var(--hx,0%) + 0%) calc(var(--hy,0%) + 0%), var(--mx,50%) var(--my,50%);
+    background-position:var(--mx,50%) var(--my,50%), var(--mx,50%) var(--my,50%);
+    background-repeat:no-repeat;
     opacity:.6;
     transition:opacity .3s;
   }
@@ -55,7 +56,8 @@
     background-image:repeating-linear-gradient(115deg,
       rgba(255,255,255,.10) 0 1px, transparent 1px 4px);
     background-size:200% 200%;
-    background-position:calc(var(--hx,0%)) calc(var(--hy,0%));
+    background-position:var(--mx,50%) var(--my,50%);
+    background-repeat:no-repeat;
     mix-blend-mode:overlay;
     opacity:.35;
   }
@@ -63,9 +65,9 @@
   /* avatar, left side */
   .avatar{
     position:absolute;z-index:5;
-    left:clamp(20px,5vw,34px);
+    left:clamp(8px,2vw,16px);
     top:50%;
-    height:78%;
+    height:64%;
     width:auto;
     transform:translateY(-50%) translateZ(34px);
     filter:drop-shadow(0 8px 16px rgba(120,100,70,.18));
@@ -77,6 +79,7 @@
     position:absolute;inset:0;z-index:6;
     background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),
       rgba(255,255,255,.6) 0%, rgba(255,255,255,.14) 32%, transparent 60%);
+    background-repeat:no-repeat;
     mix-blend-mode:soft-light;
     opacity:.5;
   }
@@ -87,7 +90,8 @@
     padding:1px;
     background:linear-gradient(120deg,#f4c6d8,#fbe0b8,#cfe8d8,#c3d9ef,#ddd5f2,#f4c6d8);
     background-size:300% 300%;
-    background-position:calc(var(--hx,0%) + 50%) calc(var(--hy,0%) + 50%);
+    background-position:var(--mx,50%) var(--my,50%);
+    background-repeat:no-repeat;
     -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite:xor;mask-composite:exclude;
     opacity:.55;
@@ -118,8 +122,6 @@
     card.style.setProperty('--ry', (px * 18).toFixed(2) + 'deg');
     card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
     card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-    card.style.setProperty('--hx', (px * 120).toFixed(1) + '%');
-    card.style.setProperty('--hy', (py * 120).toFixed(1) + '%');
   }
 
   function tick(now){
