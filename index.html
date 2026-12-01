@@ -462,16 +462,21 @@
   });
 
   // mouse wheel switches cards: down = next, up = previous.
-  // accumulate delta so one gesture = one switch; ignore everything during the lockout
-  var wheelAcc = 0, wheelLockUntil = 0;
+  // one gesture = one switch, however long the gesture lasts: a new gesture
+  // starts only after the wheel has been quiet for 150ms. The accumulator
+  // is kept across gestures so a slow steady scroll still adds up to a switch.
+  var wheelAcc = 0, wheelGestureDone = false, lastWheelAt = 0;
   window.addEventListener('wheel', function(e){
     var now = Date.now();
-    if (now < wheelLockUntil || now < switchLock) { wheelAcc = 0; return; }
+    if (now - lastWheelAt > 150) { wheelGestureDone = false; }
+    lastWheelAt = now;
+    if (wheelGestureDone) return;
     wheelAcc += e.deltaY;
     if (Math.abs(wheelAcc) < 100) return;
-    var next = (activeCard + (wheelAcc > 0 ? 1 : deckCards.length - 1)) % deckCards.length;
+    var dir = wheelAcc > 0 ? 1 : -1;
     wheelAcc = 0;
-    wheelLockUntil = now + 1000;
+    wheelGestureDone = true;
+    var next = (activeCard + (dir > 0 ? 1 : deckCards.length - 1)) % deckCards.length;
     setActive(next);
   }, {passive:true});
 
