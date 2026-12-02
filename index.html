@@ -67,6 +67,20 @@
   .project-card .holo{opacity:.4}
   .project-card:hover .holo{opacity:.6}
 
+  /* ---------- project link: opens the fullscreen project page ---------- */
+  .project-link{
+    position:absolute;top:16px;left:16px;z-index:8;
+    width:44px;height:44px;border-radius:50%;
+    background:#1a1a1a;color:#faf6ee;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+    opacity:0;pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .project-link:hover{transform:scale(1.1)}
+  .project-link svg{width:20px;height:20px;display:block}
+  .deck-card.is-active .project-link{opacity:1;pointer-events:auto}
+
   /* ---------- bio on the back face: text left, tools right ---------- */
   .bio-content{
     position:absolute;inset:0;z-index:4;
@@ -300,7 +314,7 @@
   <div class="stage">
     <div class="scene" id="scene">
   <div class="deck" id="deck">
-    <div class="deck-card" data-card="0">
+    <div class="deck-card is-active" data-card="0">
 <div class="card" id="card">
       <div class="card-inner">
       <div class="face front">
@@ -387,6 +401,7 @@
         <div class="holo"></div>
         <div class="grating"></div>
         <div class="glare"></div>
+        <a class="project-link" href="https://ywan0820.github.io/wangye/projects/reed-to-meet/" aria-label="查看项目"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
       </div>
     </div>
     <div class="deck-card" data-card="2">
@@ -395,6 +410,7 @@
         <div class="holo"></div>
         <div class="grating"></div>
         <div class="glare"></div>
+        <a class="project-link" href="https://ywan0820.github.io/wangye/projects/tick/" aria-label="查看项目"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
       </div>
     </div>
     <div class="deck-card" data-card="3">
@@ -403,6 +419,7 @@
         <div class="holo"></div>
         <div class="grating"></div>
         <div class="glare"></div>
+        <a class="project-link" href="https://ywan0820.github.io/wangye/projects/chorus/" aria-label="查看项目"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
       </div>
     </div>
   </div>
@@ -483,6 +500,12 @@
     {y:64, s:.86, z:8, o:1},
     {y:96, s:.79, z:7, o:0}
   ];
+  var PROJECT_URLS = [
+    '',
+    'https://ywan0820.github.io/wangye/projects/reed-to-meet/',
+    'https://ywan0820.github.io/wangye/projects/tick/',
+    'https://ywan0820.github.io/wangye/projects/chorus/'
+  ];
   var switchLock = 0;
   function setActive(i){
     var now = Date.now();
@@ -511,6 +534,7 @@
     });
 
     navDots.forEach(function(d, idx){ d.classList.toggle('active', idx === i); });
+    deckCards.forEach(function(dc, idx){ dc.classList.toggle('is-active', idx === i); });
     document.body.classList.toggle('is-home', i === 0);
     if (i !== 0) card.classList.remove('flipped');
 
@@ -526,6 +550,9 @@
       setTimeout(function(){ outgoing.style.transition = ''; }, 500);
     }, 450);
   }
+  Array.prototype.slice.call(document.querySelectorAll('.project-link')).forEach(function(a){
+    a.addEventListener('click', function(e){ e.stopPropagation(); });
+  });
   navDots.forEach(function(d){
     d.addEventListener('click', function(){
       setActive(parseInt(d.getAttribute('data-card'), 10));
@@ -536,6 +563,7 @@
       var i = parseInt(dc.getAttribute('data-card'), 10);
       if (i !== activeCard) setActive(i);
       else if (i === 0) flip();
+      else if (PROJECT_URLS[i]) window.location.href = PROJECT_URLS[i];
     });
   });
 
