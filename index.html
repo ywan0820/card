@@ -581,7 +581,9 @@
      sections:[{label:'Intro', from:1, to:1},{label:'Problem', from:2, to:2},{label:'Research', from:3, to:4},{label:'User testing', from:5, to:5},{label:'Solution', from:6, to:7},{label:'Reflection', from:8, to:9}]},
     {title:'Tick', base:'https://ywan0820.github.io/wangye/projects/tick/', alts:['项目封面','项目介绍','场地与用户需求','用户研究','设计机会','原型探索','灯具结构','灯光细节','工作室场景','专注与交流模式','时间刻度','反馈与反思'],
      sections:[{label:'Intro', from:1, to:1},{label:'Problem', from:2, to:2},{label:'Research', from:3, to:3},{label:'Design decisions', from:4, to:4},{label:'Solution', from:5, to:10},{label:'Feedback', from:11, to:11}]},
-    {title:'Chorus', base:'https://ywan0820.github.io/wangye/projects/chorus/', alts:['项目封面','项目介绍','前期调研','用户画像','产品定位','用户流程','移动端体验','品牌标识','应用图标','视觉规范','界面组件','情绪板','完整界面展示'], dims:{5:[1920,1750],12:[1920,10303]}}
+    {title:'Chorus', base:'https://ywan0820.github.io/wangye/projects/chorus/', alts:['项目封面','项目介绍','前期调研','用户画像','产品定位','用户流程','移动端体验','品牌标识','应用图标','视觉规范','界面组件','情绪板','完整界面展示'], dims:{5:[1920,1750],12:[1920,10303]},
+     order:[0,1,2,3,5,4,6,7,8,9,10,11,12],
+     sections:[{label:'Intro', from:1, to:1},{label:'Research', from:2, to:2},{label:'Persona', from:3, to:3},{label:'User flow', from:4, to:4},{label:'Solution', from:5, to:7},{label:'Style guide', from:8, to:9},{label:'Components', from:10, to:10},{label:'Mood board', from:11, to:11},{label:'UI details', from:12, to:12}]}
   ];
   var projectView = document.getElementById('projectView');
   var pvTitle = document.getElementById('pvTitle');
@@ -593,7 +595,9 @@
     if (!p) return;
     pvTitle.textContent = p.title;
     var html = '';
-    for (var n = 0; n < p.alts.length; n++){
+    var order = p.order || null;
+    for (var k = 0; k < p.alts.length; k++){
+      var n = order ? order[k] : k;
       var num = (n + 1 < 10 ? '0' : '') + (n + 1);
       var d = (p.dims && p.dims[n]) || [1920, 1080];
       html += '<img src="' + p.base + num + '.jpg" alt="' + p.title + ' · ' + p.alts[n] + '" loading="lazy" decoding="async" width="' + d[0] + '" height="' + d[1] + '">';
