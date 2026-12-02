@@ -124,6 +124,25 @@
     background:#fff;
   }
 
+  /* ---------- project detail side nav: fades in top-to-bottom on scroll ---------- */
+  .pv-nav{
+    position:fixed;left:32px;top:50%;transform:translateY(-50%);
+    z-index:210;display:flex;flex-direction:column;gap:20px;
+    pointer-events:none;
+  }
+  .pv-nav-item{
+    display:block;background:none;border:0;padding:0;margin:0;
+    font-family:'Unbounded',sans-serif;font-size:15px;font-weight:500;
+    color:#a8a29a;text-align:left;cursor:pointer;
+    opacity:0;transform:translateY(10px);
+    transition:opacity .5s ease var(--d,0ms), transform .5s ease var(--d,0ms), color .25s ease;
+  }
+  .pv-nav.show{pointer-events:auto}
+  .pv-nav.show .pv-nav-item{opacity:1;transform:translateY(0)}
+  .pv-nav-item.active{color:#1a1a1a;font-weight:600}
+  .pv-nav-item:hover{color:#1a1a1a}
+  @media (max-width:1399px){ .pv-nav{display:none} }
+
   /* ---------- bio on the back face: text left, tools right ---------- */
   .bio-content{
     position:absolute;inset:0;z-index:4;
@@ -486,6 +505,7 @@
       <span class="pv-title" id="pvTitle"></span>
       <button type="button" class="pv-close" id="pvClose" aria-label="关闭">×</button>
     </div>
+    <nav class="pv-nav" id="pvNav" aria-label="项目导航"></nav>
     <div class="pv-scroll" id="pvScroll"></div>
   </div>
 
@@ -557,13 +577,16 @@
   // shown in an overlay here instead of navigating away
   var PROJECTS = [
     null,
-    {title:'Reed to Meet', base:'https://ywan0820.github.io/wangye/projects/reed-to-meet/', alts:['项目封面','项目介绍','住房与公共空间','居民社交需求','参与意愿','原型与测试','装置与手机交互','使用故事板','我的贡献','项目反思']},
+    {title:'Reed to Meet', base:'https://ywan0820.github.io/wangye/projects/reed-to-meet/', alts:['项目封面','项目介绍','住房与公共空间','居民社交需求','参与意愿','原型与测试','装置与手机交互','使用故事板','我的贡献','项目反思'],
+     sections:[{label:'Intro', from:1, to:1},{label:'Problem', from:2, to:2},{label:'Research', from:3, to:4},{label:'User testing', from:5, to:5},{label:'Solution', from:6, to:7},{label:'Reflection', from:8, to:9}]},
     {title:'Tick', base:'https://ywan0820.github.io/wangye/projects/tick/', alts:['项目封面','项目介绍','场地与用户需求','用户研究','设计机会','原型探索','灯具结构','灯光细节','工作室场景','专注与交流模式','时间刻度','反馈与反思']},
-    {title:'Chorus', base:'https://ywan0820.github.io/wangye/projects/chorus/', alts:['项目封面','项目介绍','前期调研','用户画像','产品定位','用户流程','移动端体验','品牌标识','应用图标','视觉规范','界面组件','情绪板','完整界面展示']}
+    {title:'Chorus', base:'https://ywan0820.github.io/wangye/projects/chorus/', alts:['项目封面','项目介绍','前期调研','用户画像','产品定位','用户流程','移动端体验','品牌标识','应用图标','视觉规范','界面组件','情绪板','完整界面展示'], dims:{5:[1920,1750],12:[1920,10303]}}
   ];
   var projectView = document.getElementById('projectView');
   var pvTitle = document.getElementById('pvTitle');
   var pvScroll = document.getElementById('pvScroll');
+  var pvNav = document.getElementById('pvNav');
+  var pvImages = [], navItems = [], currentSections = null;
   function openProject(i){
     var p = PROJECTS[i];
     if (!p) return;
@@ -571,14 +594,66 @@
     var html = '';
     for (var n = 0; n < p.alts.length; n++){
       var num = (n + 1 < 10 ? '0' : '') + (n + 1);
-      html += '<img src="' + p.base + num + '.jpg" alt="' + p.title + ' · ' + p.alts[n] + '" loading="lazy" decoding="async">';
+      var d = (p.dims && p.dims[n]) || [1920, 1080];
+      html += '<img src="' + p.base + num + '.jpg" alt="' + p.title + ' · ' + p.alts[n] + '" loading="lazy" decoding="async" width="' + d[0] + '" height="' + d[1] + '">';
     }
     pvScroll.innerHTML = html;
     pvScroll.scrollTop = 0;
+    pvImages = Array.prototype.slice.call(pvScroll.querySelectorAll('img'));
+    buildNav(p);
+    updateNav();
     projectView.classList.add('open');
     projectView.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
+  // side nav: built per project (Reed only for now); fades in top-to-bottom
+  // once the user starts scrolling, and the section in view turns black.
+  function buildNav(p){
+    pvNav.innerHTML = '';
+    navItems = [];
+    currentSections = (p && p.sections) || null;
+    pvNav.classList.remove('show');
+    if (!currentSections) return;
+    currentSections.forEach(function(s, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pv-nav-item';
+      b.textContent = s.label;
+      b.style.setProperty('--d', (i * 70) + 'ms');
+      b.addEventListener('click', function(){
+        var img = pvImages[s.from];
+        if (!img) return;
+        var pr = pvScroll.getBoundingClientRect();
+        var r = img.getBoundingClientRect();
+        pvScroll.scrollTo({top: pvScroll.scrollTop + (r.top - pr.top) - 12, behavior:'smooth'});
+      });
+      pvNav.appendChild(b);
+      navItems.push(b);
+    });
+  }
+  function sectionForImage(idx){
+    if (!currentSections) return -1;
+    for (var i = 0; i < currentSections.length; i++){
+      var s = currentSections[i];
+      if (idx >= s.from && idx <= s.to) return i;
+    }
+    return -1;
+  }
+  function updateNav(){
+    if (!navItems.length) return;
+    var pr = pvScroll.getBoundingClientRect();
+    var mid = pvScroll.clientHeight * 0.3;
+    var current = 0;
+    pvImages.forEach(function(img, idx){
+      var r = img.getBoundingClientRect();
+      if (r.top - pr.top <= mid) current = idx;
+    });
+    var sec = sectionForImage(current);
+    navItems.forEach(function(b, i){ b.classList.toggle('active', i === sec); });
+    pvNav.classList.toggle('show', pvScroll.scrollTop > 80);
+  }
+  pvScroll.addEventListener('scroll', updateNav, {passive:true});
+  pvScroll.addEventListener('load', updateNav, true);
   // launch: the card zooms toward the viewer, glows, flashes, then the
   // fullscreen detail opens. Only the front (active) project card launches;
   // a tap on a card behind only brings it forward.
@@ -607,6 +682,8 @@
     // drop any launch state so the card is normal when the overlay is gone
     Array.prototype.slice.call(document.querySelectorAll('.project-card.launching')).forEach(function(pc){ pc.classList.remove('launching'); });
     launching = false;
+    // hide the side nav so it fades in fresh next time the overlay opens
+    pvNav.classList.remove('show');
     // the deck is settled by now (no switch can be in flight while the
     // overlay was open), so drop any stale switch lock / wheel gesture state
     // — otherwise the first nav click after closing can be swallowed.
