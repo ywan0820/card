@@ -67,6 +67,18 @@
   .project-card .holo{opacity:.4}
   .project-card:hover .holo{opacity:.6}
 
+  /* ---------- project card launch: zoom forward, glow, flash, then open ---------- */
+  .project-card.launching{
+    animation:cardLaunch .7s cubic-bezier(.2,.8,.3,1) forwards;
+  }
+  @keyframes cardLaunch{
+    0%{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1) translateY(0);box-shadow:0 24px 60px rgba(120,100,70,.18),0 4px 16px rgba(120,100,70,.10);filter:brightness(1)}
+    40%{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.14) translateY(-26px);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 60px rgba(244,198,216,.95),0 0 110px rgba(195,217,239,.85),0 36px 80px rgba(120,100,70,.30);filter:brightness(1.12)}
+    68%{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.14) translateY(-26px);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 60px rgba(244,198,216,.95),0 0 110px rgba(195,217,239,.85),0 36px 80px rgba(120,100,70,.30);filter:brightness(1.12)}
+    82%{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.16) translateY(-26px);box-shadow:0 0 0 3px rgba(255,255,255,1),0 0 90px rgba(255,255,255,1),0 0 140px rgba(195,217,239,1),0 36px 80px rgba(120,100,70,.30);filter:brightness(2.4)}
+    100%{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.14) translateY(-26px);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 60px rgba(244,198,216,.95),0 0 110px rgba(195,217,239,.85),0 36px 80px rgba(120,100,70,.30);filter:brightness(1.12)}
+  }
+
   /* ---------- project link: opens the fullscreen project view ---------- */
   .project-link{
     position:absolute;top:16px;left:16px;z-index:8;
@@ -567,10 +579,34 @@
     projectView.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
+  // launch: the card zooms toward the viewer, glows, flashes, then the
+  // fullscreen detail opens. Only the front (active) project card launches;
+  // a tap on a card behind only brings it forward.
+  var launching = false;
+  function launchProject(i){
+    if (launching) return;
+    launching = true;
+    var pc = deckCards[i].querySelector('.project-card');
+    pc.classList.add('launching');
+    // block deck switching while the launch plays
+    switchLock = Date.now() + 900;
+    setTimeout(function(){
+      openProject(i);
+      // once the overlay has faded in and fully covers the card, drop the
+      // launch state so the card is back to normal when the overlay closes
+      setTimeout(function(){
+        pc.classList.remove('launching');
+        launching = false;
+      }, 400);
+    }, 700);
+  }
   function closeProject(){
     projectView.classList.remove('open');
     projectView.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    // drop any launch state so the card is normal when the overlay is gone
+    Array.prototype.slice.call(document.querySelectorAll('.project-card.launching')).forEach(function(pc){ pc.classList.remove('launching'); });
+    launching = false;
     // the deck is settled by now (no switch can be in flight while the
     // overlay was open), so drop any stale switch lock / wheel gesture state
     // — otherwise the first nav click after closing can be swallowed.
@@ -627,7 +663,7 @@
   Array.prototype.slice.call(document.querySelectorAll('.project-link')).forEach(function(b){
     b.addEventListener('click', function(e){
       e.stopPropagation();
-      openProject(parseInt(b.closest('.deck-card').getAttribute('data-card'), 10));
+      launchProject(parseInt(b.closest('.deck-card').getAttribute('data-card'), 10));
     });
   });
   navDots.forEach(function(d){
@@ -640,7 +676,7 @@
       var i = parseInt(dc.getAttribute('data-card'), 10);
       if (i !== activeCard) setActive(i);
       else if (i === 0) flip();
-      else openProject(i);
+      else launchProject(i);
     });
   });
 
@@ -651,6 +687,7 @@
   var wheelAcc = 0, wheelGestureDone = false, lastWheelAt = 0;
   window.addEventListener('wheel', function(e){
     if (projectView.classList.contains('open')) return;
+    if (launching) return;
     var now = Date.now();
     if (now - lastWheelAt > 150) { wheelGestureDone = false; }
     lastWheelAt = now;
