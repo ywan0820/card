@@ -570,6 +570,12 @@
     projectView.classList.remove('open');
     projectView.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    // the deck is settled by now (no switch can be in flight while the
+    // overlay was open), so drop any stale switch lock / wheel gesture state
+    // — otherwise the first nav click after closing can be swallowed.
+    switchLock = 0;
+    wheelAcc = 0;
+    wheelGestureDone = false;
   }
   document.getElementById('pvClose').addEventListener('click', closeProject);
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeProject(); });
