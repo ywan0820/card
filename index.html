@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>名片</title>
+<meta name="description" content="Yiming Wang — Interaction Design master's student at the University of Sydney, looking for UX design / user research internships. Reed to Meet · Tick · Chorus.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Yiming Wang — Portfolio">
+<meta property="og:description" content="Interaction Design master's student at the University of Sydney, looking for UX design / user research internships. Reed to Meet · Tick · Chorus.">
+<meta property="og:url" content="https://ywan0820.github.io/card/">
+<meta property="og:image" content="https://ywan0820.github.io/card/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Yiming Wang — Portfolio">
+<meta name="twitter:description" content="Interaction Design master's student at the University of Sydney, looking for UX design / user research internships. Reed to Meet · Tick · Chorus.">
+<meta name="twitter:image" content="https://ywan0820.github.io/card/og-preview.png">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
@@ -233,8 +245,12 @@
     margin-left:-10px;
     border:0;padding:0;font:inherit;cursor:pointer;
     box-shadow:0 2px 6px rgba(0,0,0,.18), inset 0 0 0 1px rgba(255,255,255,.25);
-    transition:margin .55s cubic-bezier(.34,1.25,.64,1), transform .3s ease, box-shadow .3s ease;
+    transition:margin .25s ease-out, transform .3s ease, box-shadow .3s ease;
   }
+  /* snapped spread (set briefly when the project overlay closes): the
+     dots jump straight to their settled hover positions instead of
+     gliding there, so a fast first click lands on a dot, not the gap */
+  .nav.nav-settled .dot{transition:margin 0s, transform .3s ease, box-shadow .3s ease}
   .nav .dot .tip{
     position:absolute;
     bottom:calc(100% + 12px);
@@ -695,6 +711,19 @@
     switchLock = 0;
     wheelAcc = 0;
     wheelGestureDone = false;
+    // Root cause of the remaining swallowed clicks (switchLock was not
+    // it): the nav pill is centred, so when it widens on hover
+    // (idle 178px -> hovered 250px) it recentres ~36px left and every
+    // dot glides 12-36px over .55s. If the cursor is already parked
+    // over the nav when the overlay closes (e.g. Esc), the spread
+    // starts at that instant and a fast click lands where the dot
+    // was, on empty pill. Snap the dots to their settled spots for
+    // a beat so the first click lands on a dot.
+    var navBar = document.querySelector('.nav');
+    if (navBar){
+      navBar.classList.add('nav-settled');
+      setTimeout(function(){ navBar.classList.remove('nav-settled'); }, 700);
+    }
   }
   document.getElementById('pvClose').addEventListener('click', closeProject);
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeProject(); });
@@ -753,11 +782,16 @@
       setActive(parseInt(d.getAttribute('data-card'), 10));
     });
   });
+  // On touch screens a tap on the home card flips it to the bio, so
+  // an ordinary tap while browsing (e.g. scrolling past the card)
+  // lands the user on the back without meaning to — the flip button
+  // below the card still flips on touch; only the card tap is gated.
+  var isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   deckCards.forEach(function(dc){
     dc.addEventListener('click', function(){
       var i = parseInt(dc.getAttribute('data-card'), 10);
       if (i !== activeCard) setActive(i);
-      else if (i === 0) flip();
+      else if (i === 0) { if (!isCoarsePointer) flip(); }
       else launchProject(i);
     });
   });
